@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Charger Finder</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #eaf2ff, #f8fafc);
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      width: 100%;
+      max-width: 520px;
+      padding: 28px;
+      border-radius: 20px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.12);
+    }
+
+    h1 {
+      text-align: center;
+      margin: 0 0 10px;
+      color: #0f172a;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #64748b;
+      margin-bottom: 24px;
+      font-size: 14px;
+    }
+
+    .search-box {
+      display: flex;
+      gap: 10px;
+    }
+
+    input {
+      flex: 1;
+      padding: 14px;
+      font-size: 16px;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    button {
+      padding: 14px 18px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    .result {
+      margin-top: 22px;
+      padding: 18px;
+      border-radius: 16px;
+      display: none;
+      border: 1px solid transparent;
+    }
+
+    .found {
+      background: #ecfdf5;
+      border-color: #86efac;
+      color: #064e3b;
+    }
+
+    .not-found {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #7f1d1d;
+    }
+
+    .result h3 {
+      margin-top: 0;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .info-row:last-child {
+      border-bottom: none;
+    }
+
+    .label {
+      font-weight: 700;
+    }
+
+    .value {
+      text-align: right;
+    }
+
+    @media (max-width: 480px) {
+      .search-box {
+        flex-direction: column;
+      }
+
+      button {
+        width: 100%;
+      }
+
+      .info-row {
+        flex-direction: column;
+      }
+
+      .value {
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+    <h1>🔌 Charger Finder</h1>
+    <p class="subtitle">Search by charger serial, laptop serial, asset code, or student name.</p>
+
+    <div class="search-box">
+      <input
+        type="text"
+        id="chargerInput"
+        placeholder="Enter charger serial number"
+        autocomplete="off"
+      />
+      <button id="searchBtn">Search</button>
+    </div>
+
+    <div id="result" class="result"></div>
+  </main>
+
+  <!-- Import charger list first -->
+  <script src="chargerList.js"></script>
+
+  <script>
+    const input = document.getElementById("chargerInput");
+    const resultDiv = document.getElementById("result");
+    const searchBtn = document.getElementById("searchBtn");
+
+    console.log("Total chargers:", chargers.length);
+
+    function normalize(value) {
+      return String(value || "").trim().toUpperCase();
+    }
+
+    function searchCharger() {
+      const searchValue = normalize(input.value);
+
+      if (!searchValue) {
+        showNotFound("Please enter a charger, laptop serial, asset code, or student name.");
+        return;
+      }
+
+      const found = chargers.find((item) => {
+        return (
+          normalize(item.charger) === searchValue ||
+          normalize(item.laptop) === searchValue ||
+          normalize(item.code) === searchValue ||
+          normalize(item.name).includes(searchValue)
+        );
+      });
+
+      if (found) {
+        showFound(found);
+      } else {
+        showNotFound(`No record found for "${input.value}".`);
+      }
+    }
+
+    function showFound(found) {
+      resultDiv.className = "result found";
+      resultDiv.style.display = "block";
+
+      resultDiv.innerHTML = `
+        <h3>✅ Charger Found</h3>
+
+        <div class="info-row">
+          <span class="label">Student</span>
+          <span class="value">${found.name}</span>
+        </div>
+
+        <div class="info-row">
+          <span class="label">Charger</span>
+          <span class="value">${found.charger}</span>
+        </div>
+
+        <div class="info-row">
+          <span class="label">Laptop Serial</span>
+          <span class="value">${found.laptop}</span>
+        </div>
+
+        <div class="info-row">
+          <span class="label">Asset Name</span>
+          <span class="value">${found.code}</span>
+        </div>
+      `;
+    }
+
+    function showNotFound(message) {
+      resultDiv.className = "result not-found";
+      resultDiv.style.display = "block";
+
+      resultDiv.innerHTML = `
+        <h3>❌ Not Found</h3>
+        <p>${message}</p>
+      `;
+    }
+
+    searchBtn.addEventListener("click", searchCharger);
+
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        searchCharger();
+      }
+    });
+  </script>
+</body>
+</html>
